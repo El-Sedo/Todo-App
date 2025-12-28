@@ -15,6 +15,15 @@ class TodoProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  //edit todo function
+  void updateTodo(Todo oldTodo, Todo updatedTodo) {
+    final index = _todoBox.values.toList().indexOf(oldTodo);
+    if (index != -1) {
+      _todoBox.putAt(index, updatedTodo);
+      notifyListeners();
+    }
+  }
+
   //delete todo using hive
   void delTodo(Todo todo) {
     todo.delete();

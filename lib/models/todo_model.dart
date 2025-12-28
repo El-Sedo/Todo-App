@@ -160,6 +160,78 @@ void showAddTodoSheet(BuildContext context) {
   );
 }
 
+// logic for editing todo
+void showEditTodoSheet(BuildContext context, Todo todo) {
+  final titleController = TextEditingController(text: todo.title);
+  final descController = TextEditingController(text: todo.description);
+  Priority selectedPriority = todo.priority;
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setSheetState) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+          left: 16,
+          right: 16,
+          top: 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "Edit Task",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            TextField(
+              controller: titleController,
+              decoration: const InputDecoration(labelText: "Title"),
+            ),
+            TextField(
+              controller: descController,
+              maxLines: null,
+              decoration: const InputDecoration(labelText: "Description"),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: Priority.values
+                  .map(
+                    (p) => Padding(
+                      padding: const EdgeInsets.only(right: 8.0),
+                      child: ChoiceChip(
+                        label: Text(p.title),
+                        selected: selectedPriority == p,
+                        onSelected: (bool selected) {
+                          setSheetState(() => selectedPriority = p);
+                        },
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                // Create the updated version using copyWith
+                final updatedTodo = todo.copyWith(
+                  title: titleController.text,
+                  description: descController.text,
+                  priority: selectedPriority,
+                );
+
+                context.read<TodoProvider>().updateTodo(todo, updatedTodo);
+                Navigator.pop(context);
+              },
+              child: const Text("Update Task"),
+            ),
+            SizedBox(height: 25),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 //deletion confirmation logic
 Future<void> confirmDelete(BuildContext context, Todo todo) async {
   return showDialog(

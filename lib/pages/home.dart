@@ -59,7 +59,41 @@ class HomePage extends StatelessWidget {
                     return Opacity(
                       opacity: todo.isDone ? 0.5 : 1,
                       child: ListTile(
-                        onLongPress: () => confirmDelete(context, todo),
+                        onLongPress: () {
+                          showModalBottomSheet(
+                            context: context,
+                            builder: (context) => Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ListTile(
+                                  leading: Icon(Icons.edit, color: Colors.blue),
+                                  title: const Text("Edit Todo"),
+                                  onTap: () {
+                                    Navigator.pop(
+                                      context,
+                                    ); //which closes the menu
+                                    showEditTodoSheet(
+                                      context,
+                                      todo,
+                                    ); //calls the editing form
+                                  },
+                                ),
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                  ),
+                                  title: const Text("Delete Todo"),
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                    confirmDelete(context, todo);
+                                  },
+                                ),
+                                SizedBox(height: 25),
+                              ],
+                            ),
+                          );
+                        },
                         leading: Checkbox(
                           value: todo.isDone,
                           onChanged: (_) {
